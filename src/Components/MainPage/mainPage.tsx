@@ -82,6 +82,7 @@ function MainPage() {
   const [favorites, setFavorites] = useState<number[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [cartItems, setCartItems] = useState<number[]>([]); // Array of product IDs
 
   // Filter states
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -93,6 +94,18 @@ function MainPage() {
     setFavorites((prev) =>
       prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]
     );
+  };
+
+  // Add to cart - only once per product
+  const addToCart = (productId: number) => {
+    if (!cartItems.includes(productId)) {
+      setCartItems((prev) => [...prev, productId]);
+    }
+  };
+
+  // Get total cart count
+  const getTotalCartCount = () => {
+    return cartItems.length;
   };
 
   const nextImage = (id: number, length: number) => {
@@ -184,9 +197,12 @@ function MainPage() {
             Sign Up / Sign In
           </button>
 
-          <button>
+          <button className="cart-button">
             <FaShoppingCart />
             Cart
+            {getTotalCartCount() > 0 && (
+              <span className="cart-badge">{getTotalCartCount()}</span>
+            )}
           </button>
         </div>
       </div>
@@ -412,6 +428,7 @@ function MainPage() {
           <div className="products-grid">
             {filteredItems.map((item) => {
               const currentImg = imageIndex[item.id] ?? 0;
+              const isInCart = cartItems.includes(item.id);
 
               return (
                 <div className="product-card" key={item.id}>
@@ -460,7 +477,13 @@ function MainPage() {
 
                     <div className="product-footer">
                       <span className="price">${item.price}</span>
-                      <button className="add-cart">Add to Cart</button>
+                      <button
+                        className={`add-cart ${isInCart ? "added" : ""}`}
+                        onClick={() => addToCart(item.id)}
+                        disabled={isInCart}
+                      >
+                        {isInCart ? "✓ Added" : "Add to Cart"}
+                      </button>
                     </div>
                   </div>
                 </div>
